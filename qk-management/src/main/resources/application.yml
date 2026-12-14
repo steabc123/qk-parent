@@ -1,0 +1,48 @@
+spring:
+  datasource:
+    driver-class-name: com.mysql.cj.jdbc.Driver
+    #url: jdbc:mysql://mysql:3306/qk
+    url: jdbc:mysql://192.168.100.128:3306/qk
+    username: root
+    password: 52440716
+    #password: 123
+    #password: 1234
+#之前的密码是52440716，现在得改成远程数据的密码
+  servlet:
+    multipart:
+      # 文件上传大小限制
+      max-file-size: 10MB
+      # 请求大小限制
+      max-request-size: 10MB
+  data:
+    redis:
+      #host: redis
+      #host: 192.168.100.128
+      host: localhost
+#原来是127.0.0.1
+      port: 6379
+
+#mybatis:
+#  configuration:
+#    log-impl: org.apache.ibatis.logging.stdout.StdOutImpl
+#    map-underscore-to-camel-case: true
+#  mapper-locations: classpath:mapper/*.xml
+
+aliyun:
+  oss:
+    endpoint: oss-cn-shanghai.aliyuncs.com
+    bucketName: qk-chechen
+    region: cn-shanghai
+
+mybatis-plus:
+  configuration:
+    log-impl: org.apache.ibatis.logging.stdout.StdOutImpl
+    map-underscore-to-camel-case: true
+  mapper-locations: classpath:mapper/*.xml
+  global-config:
+    db-config:
+      id-type: auto
+#spring事务管理日志
+logging:
+  level:
+    org.springframework.jdbc.support.JdbcTransactionManager: debug

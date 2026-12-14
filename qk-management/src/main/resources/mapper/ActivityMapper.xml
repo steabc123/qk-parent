@@ -1,0 +1,58 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.qk.mapper.ActivityMapper">
+    <update id="updateActivity">
+
+            UPDATE activity
+            <set>
+                <if test="channel != null">
+                    channel = #{channel},
+                </if>
+                <if test="name != null and name !=''">
+                    name = #{name},
+                </if>
+                <if test="startTime != null">
+                    start_time = #{startTime},
+                </if>
+                <if test="endTime != null">
+                    end_time = #{endTime},
+                </if>
+                <if test="description != null">
+                    description = #{description},
+                </if>
+                <if test="discount != null">
+                    discount = #{discount},
+                </if>
+                <if test="voucher != null">
+                    voucher = #{voucher},
+                </if>
+            </set>
+            WHERE id = #{id}
+
+    </update>
+
+    <select id="selectByCondition" resultType="com.qk.entity.Activity">
+        select
+            *
+        from activity
+        <where>
+            <if test="channel != null">
+               and channel = #{channel}
+            </if>
+            <if test=" type != null">
+                and type = #{type}
+            </if>
+            <if test="status == 1">
+                AND start_time &gt; NOW()
+            </if>
+            <if test="status == 2">
+                AND start_time &lt;= NOW() AND end_time &gt;= NOW()
+            </if>
+            <if test="status == 3">
+                AND end_time &lt; NOW()
+            </if>
+        </where>
+
+
+    </select>
+</mapper>

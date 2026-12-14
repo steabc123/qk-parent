@@ -1,0 +1,126 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="com.qk.mapper.BusinessMapper">
+
+    <select id="listBusiness" resultType="com.qk.entity.Business">
+        select
+            b.*,
+            u.name as assign_name
+        from business b
+        left join user u on b.user_id = u.id
+        <where>
+            <if test="businessQueryDto.businessId != null ">
+                and b.id = #{businessQueryDto.businessId}
+            </if>
+            <if test="businessQueryDto.name != null and businessQueryDto.name != ''">
+                and b.name like concat('%',#{businessQueryDto.name},'%')
+            </if>
+            <if test="businessQueryDto.phone != null and businessQueryDto.phone != ''">
+                and b.phone like concat('%',#{businessQueryDto.phone},'%')
+            </if>
+            <if test="businessQueryDto.Status != null">
+                and b.status = #{businessQueryDto.Status}
+            </if>
+            <if test="businessQueryDto.assignName != null and businessQueryDto.assignName != ''">
+                and u.name like concat('%', #{businessQueryDto.assignName}, '%')
+            </if>
+            and b.status not in (4,5)
+        </where>
+        order by b.update_time desc
+
+    </select>
+
+
+    <resultMap id="businessResultMap" type="com.qk.entity.Business">
+            <id property="id" column="id"/>
+            <result property="phone" column="phone"/>
+            <result property="channel" column="channel"/>
+            <result property="activityId" column="activity_id"/>
+            <result property="name" column="name"/>
+            <result property="gender" column="gender"/>
+            <result property="age" column="age"/>
+            <result property="wechat" column="wechat"/>
+            <result property="qq" column="qq"/>
+            <result property="userId" column="user_id"/>
+            <result property="status" column="status"/>
+            <result property="subject" column="subject"/>
+            <result property="level" column="level"/>
+            <result property="courseId" column="course_id"/>
+            <result property="degree" column="degree"/>
+            <result property="jobStatus" column="job_status"/>
+            <result property="remark" column="remark"/>
+            <result property="clueId" column="clue_id"/>
+            <result property="nextTime" column="next_time"/>
+            <result property="createTime" column="create_time"/>
+            <result property="updateTime" column="update_time"/>
+            <collection property="trackRecords" ofType="com.qk.entity.BusinessTrackRecord">
+                <id property="id" column="tr_id"/>
+                <result property="businessId" column="tr_business_id"/>
+                <result property="userId" column="tr_user_id"/>
+                <result property="trackStatus" column="tr_track_status"/>
+                <result property="keyItems" column="tr_key_items"/>
+                <result property="nextTime" column="tr_next_time"/>
+                <result property="record" column="tr_record"/>
+                <result property="createTime" column="tr_create_time"/>
+                <result property="assignName" column="assign_name"/>
+        </collection>
+    </resultMap>
+
+
+    <select id="getBusinessById" resultMap="businessResultMap">
+        select
+            b.id,
+            b.name,
+            b.phone,
+            b.gender,
+            b.age,
+            b.wechat,
+            b.qq,
+            b.subject,
+            b.course_id,
+            b.degree,
+            b.job_status,
+            b.channel,
+            b.remark,
+            b.status,
+            b.user_id,
+            b.clue_id,
+            b.next_time,
+            b.create_time,
+            b.update_time,
+            tr.id tr_id,
+            tr.business_id tr_business_id,
+            tr.user_id tr_user_id,
+            tr.track_status tr_track_status,
+            tr.key_items tr_key_items,
+            tr.next_time tr_next_time,
+            tr.record tr_record,
+            tr.create_time tr_create_time,
+            u.name assign_name
+        from
+            business b
+                left join business_track_record tr on b.id = tr.business_id
+                left join user u on tr.user_id = u.id
+        where
+            b.id = #{id}
+
+    </select>
+    <select id="getBusinessPoolLists" resultType="com.qk.entity.Business">
+        select *
+        from business b
+        where status = 4
+        order by b.update_time desc
+    </select>
+    <select id="countClue" resultType="com.qk.entity.vo.OverviewVo">
+        -- 统计商机数据: 统计出 总商机数、待分配商机数、待跟进商机数、跟进中商机数、回收商机数、转客户商机数
+        select
+            count(status) as business_total,
+            count(if(status = 1, 1, null)) as business_wait_allot,
+            count(if(status = 2, 1, null)) as business_wait_follow,
+            count(if(status = 3, 1, null)) as business_following,
+            count(if(status = 4, 1, null)) as business_false,
+            count(if(status = 5, 1, null)) as business_convert_customer
+        from business;
+    </select>
+</mapper>
