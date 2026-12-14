@@ -27,7 +27,7 @@ public class UserController {
      */
     @GetMapping
     public Result getUsers(UserDto userDto){
-        log.info("分页查询用户列表: {}", userDto);
+        log.info("分页查询用户列表: {}Hello MASU", userDto);
         PageResult<User> userPage= userService.getUsers(userDto);
         return Result.success(userPage);
     }
